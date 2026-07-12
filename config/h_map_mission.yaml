@@ -4,12 +4,9 @@ map:
   #   origin: takeoff point near A9/B1
   #   x: north/up on the printed map, from B1 to B7
   #   y: west/left on the printed map, from A9 to A1
-  # Tune cell_size_m after measuring the reproduced field.
   origin_cell: A9_B1
-  cell_size_m: 1.0
-  no_fly_hint:
-    name: central_gray_block
-    approx_cells: [A3_B3, A6_B4]
+  cell_size_m: 0.5
+  no_fly_zones: []
 
 mission:
   takeoff_altitude: 1.2
@@ -20,29 +17,32 @@ mission:
   offboard_setpoint_warmup_sec: 2.0
   auto_land_after_mission: true
 
-  # Sample traversal path for flight-task reproduction only.
-  # It visits representative grid centers while staying clear of the central block.
-  # Replace these coordinates with measured values for your final field.
+  # Requested closed path. A9/B1 is the local origin and each grid cell is 0.5 m.
   waypoints:
-    - {name: takeoff_hold_A9_B1, x: 0.0, y: 0.0, z: 1.2, yaw_deg: 180.0, hold_sec: 1.0}
-    - {name: A8_B1, x: 0.0, y: 1.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A7_B1, x: 0.0, y: 2.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A6_B1, x: 0.0, y: 3.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A6_B2, x: 1.0, y: 3.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
-    - {name: A7_B3, x: 2.0, y: 2.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
-    - {name: A8_B4, x: 3.0, y: 1.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
-    - {name: A9_B5, x: 4.0, y: 0.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
-    - {name: A8_B6, x: 5.0, y: 1.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
-    - {name: A7_B7, x: 6.0, y: 2.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
-    - {name: A6_B7, x: 6.0, y: 3.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A5_B7, x: 6.0, y: 4.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A4_B7, x: 6.0, y: 5.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A3_B7, x: 6.0, y: 6.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A2_B7, x: 6.0, y: 7.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A1_B7, x: 6.0, y: 8.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
-    - {name: A1_B6, x: 5.0, y: 8.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
-    - {name: A1_B5, x: 4.0, y: 8.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
-    - {name: A1_B4, x: 3.0, y: 8.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
-    - {name: A1_B3, x: 2.0, y: 8.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
-    - {name: A1_B2, x: 1.0, y: 8.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
-    - {name: return_A9_B1, x: 0.0, y: 0.0, z: 1.2, yaw_deg: 0.0, hold_sec: 1.0}
+    - {name: takeoff_hold_A9_B1, x: 0.0, y: 0.0, z: 1.2, yaw_deg: 90.0, hold_sec: 1.0}
+    - {name: A1_B1, x: 0.0, y: 4.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
+    - {name: A1_B2, x: 0.5, y: 4.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A9_B2, x: 0.5, y: 0.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
+    - {name: A9_B3, x: 1.0, y: 0.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A1_B3, x: 1.0, y: 4.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
+    - {name: A1_B4, x: 1.5, y: 4.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A2_B4, x: 1.5, y: 3.5, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
+    - {name: A2_B5, x: 2.0, y: 3.5, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A1_B5, x: 2.0, y: 4.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
+    - {name: A1_B6, x: 2.5, y: 4.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A3_B6, x: 2.5, y: 3.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
+    - {name: A3_B5, x: 2.0, y: 3.0, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
+    - {name: A6_B5, x: 2.0, y: 1.5, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
+    - {name: A6_B4, x: 1.5, y: 1.5, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
+    - {name: A9_B4, x: 1.5, y: 0.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
+    - {name: A9_B5, x: 2.0, y: 0.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A7_B5, x: 2.0, y: 1.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
+    - {name: A7_B6, x: 2.5, y: 1.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A4_B6, x: 2.5, y: 2.5, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
+    - {name: A4_B7, x: 3.0, y: 2.5, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: A1_B7, x: 3.0, y: 4.0, z: 1.2, yaw_deg: 90.0, hold_sec: 0.2}
+    - {name: A8_B7, x: 3.0, y: 0.5, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
+    - {name: A8_B6, x: 2.5, y: 0.5, z: 1.2, yaw_deg: 180.0, hold_sec: 0.2}
+    - {name: A9_B6, x: 2.5, y: 0.0, z: 1.2, yaw_deg: -90.0, hold_sec: 0.2}
+    - {name: A9_B7, x: 3.0, y: 0.0, z: 1.2, yaw_deg: 0.0, hold_sec: 0.2}
+    - {name: return_A9_B1, x: 0.0, y: 0.0, z: 1.2, yaw_deg: 180.0, hold_sec: 1.0}

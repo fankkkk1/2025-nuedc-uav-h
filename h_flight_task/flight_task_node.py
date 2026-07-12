@@ -1,12 +1,13 @@
 from enum import Enum, auto
 from pathlib import Path
 import math
-from typing import Optional
+from typing import Optional, Tuple
 
 import rclpy
 from geometry_msgs.msg import PoseStamped
 from mavros_msgs.msg import State
 from mavros_msgs.srv import CommandBool, CommandTOL, SetMode
+from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from std_msgs.msg import String
@@ -17,6 +18,8 @@ from h_flight_task.mission import (
     MissionConfig,
     Waypoint,
     load_mission_config,
+    point_in_no_fly_zone,
+    quaternion_to_yaw,
     waypoint_reached,
     yaw_to_quaternion,
 )
@@ -44,10 +47,32 @@ class FlightTaskNode(Node):
         self.declare_parameter("mavros_ns", "/mavros")
         self.declare_parameter("start_paused", False)
         self.declare_parameter("use_guided_mode", False)
+        self.declare_parameter("position_source", "fast_lio_odom")
+        self.declare_parameter("fast_lio_odom_topic", "/Odometry")
+        self.declare_parameter("publish_vision_pose_from_odom", True)
+        self.declare_parameter("wait_for_mavros_local_position", True)
+        self.declare_parameter("max_position_age_sec", 0.5)
+        self.declare_parameter("odom_offset_x", 0.0)
+        self.declare_parameter("odom_offset_y", 0.0)
+        self.declare_parameter("odom_offset_z", 0.0)
 
         self.frame_id = self.get_parameter("frame_id").value
         self.mavros_ns = str(self.get_parameter("mavros_ns").value).rstrip("/")
         self.use_guided_mode = bool(self.get_parameter("use_guided_mode").value)
+        self.position_source = str(self.get_parameter("position_source").value)
+        self.fast_lio_odom_topic = str(self.get_parameter("fast_lio_odom_topic").value)
+        self.publish_vision_pose_from_odom = bool(
+            self.get_parameter("publish_vision_pose_from_odom").value
+        )
+        self.wait_for_mavros_local_position = bool(
+            self.get_parameter("wait_for_mavros_local_position").value
+        )
+        self.max_position_age_sec = float(self.get_parameter("max_position_age_sec").value)
+        self.odom_offset = (
+            float(self.get_parameter("odom_offset_x").value),
+            float(self.get_parameter("odom_offset_y").value),
+            float(self.get_parameter("odom_offset_z").value),
+        )
         self.config = self._load_config()
 
         qos = QoSProfile(depth=10)
@@ -58,8 +83,14 @@ class FlightTaskNode(Node):
         self.pose_sub = self.create_subscription(
             PoseStamped, f"{self.mavros_ns}/local_position/pose", self._on_pose, qos
         )
+        self.odom_sub = self.create_subscription(
+            Odometry, self.fast_lio_odom_topic, self._on_fast_lio_odom, qos
+        )
         self.setpoint_pub = self.create_publisher(
             PoseStamped, f"{self.mavros_ns}/setpoint_position/local", 10
+        )
+        self.vision_pose_pub = self.create_publisher(
+            PoseStamped, f"{self.mavros_ns}/vision_pose/pose", 10
         )
         self.status_pub = self.create_publisher(String, "~/status", 10)
 
@@ -75,6 +106,10 @@ class FlightTaskNode(Node):
 
         self.state = State()
         self.current_pose: Optional[PoseStamped] = None
+        self.fast_lio_pose: Optional[PoseStamped] = None
+        self.locked_yaw_rad: Optional[float] = None
+        self.last_mavros_pose_time = None
+        self.last_fast_lio_time = None
         self.phase = Phase.PAUSED if self.get_parameter("start_paused").value else Phase.WAIT_FCU
         self.previous_phase = Phase.WAIT_FCU
         self.active_wp_index = 0
@@ -89,7 +124,8 @@ class FlightTaskNode(Node):
         self.timer = self.create_timer(timer_period, self._tick)
         self.get_logger().info(
             f"Loaded {len(self.config.waypoints)} waypoints, "
-            f"takeoff_altitude={self.config.takeoff_altitude:.2f} m"
+            f"takeoff_altitude={self.config.takeoff_altitude:.2f} m, "
+            f"position_source={self.position_source}"
         )
 
     def _load_config(self) -> MissionConfig:
@@ -107,8 +143,30 @@ class FlightTaskNode(Node):
 
     def _on_pose(self, msg: PoseStamped) -> None:
         self.current_pose = msg
+        self.last_mavros_pose_time = self.get_clock().now()
+
+    def _on_fast_lio_odom(self, msg: Odometry) -> None:
+        pose = PoseStamped()
+        pose.header = msg.header
+        pose.header.frame_id = self.frame_id
+        pose.pose = msg.pose.pose
+        pose.pose.position.x += self.odom_offset[0]
+        pose.pose.position.y += self.odom_offset[1]
+        pose.pose.position.z += self.odom_offset[2]
+        self.fast_lio_pose = pose
+        self.last_fast_lio_time = self.get_clock().now()
+        if self.publish_vision_pose_from_odom:
+            vision = PoseStamped()
+            vision.header = pose.header
+            vision.header.stamp = self.get_clock().now().to_msg()
+            vision.pose = pose.pose
+            self.vision_pose_pub.publish(vision)
 
     def _tick(self) -> None:
+        if self._inside_no_fly_zone():
+            self.get_logger().error("Vehicle entered a no-fly zone. Requesting immediate landing.")
+            self._goto(Phase.LAND)
+
         self._publish_active_setpoint()
         self._publish_status()
 
@@ -130,8 +188,29 @@ class FlightTaskNode(Node):
             self._land()
 
     def _wait_fcu(self) -> None:
-        if self.state.connected and self.current_pose is not None:
+        if (
+            self.state.connected
+            and self._position_ready()
+            and self._mavros_local_ready_if_required()
+            and self._lock_initial_yaw()
+        ):
             self._goto(Phase.WARMUP_SETPOINTS)
+
+    def _lock_initial_yaw(self) -> bool:
+        if self.locked_yaw_rad is not None:
+            return True
+        pose = self._selected_pose()
+        if pose is None:
+            return False
+        q = pose.pose.orientation
+        try:
+            self.locked_yaw_rad = quaternion_to_yaw(q.x, q.y, q.z, q.w)
+        except ValueError:
+            return False
+        self.get_logger().info(
+            f"Locked takeoff yaw at {math.degrees(self.locked_yaw_rad):.1f} deg"
+        )
+        return True
 
     def _warmup(self) -> None:
         if self._phase_age_sec() >= self.config.offboard_setpoint_warmup_sec:
@@ -214,7 +293,12 @@ class FlightTaskNode(Node):
         msg.pose.position.x = wp.x
         msg.pose.position.y = wp.y
         msg.pose.position.z = wp.z
-        qx, qy, qz, qw = yaw_to_quaternion(math.radians(wp.yaw_deg))
+        yaw_rad = (
+            self.locked_yaw_rad
+            if self.locked_yaw_rad is not None
+            else math.radians(wp.yaw_deg)
+        )
+        qx, qy, qz, qw = yaw_to_quaternion(yaw_rad)
         msg.pose.orientation.x = qx
         msg.pose.orientation.y = qy
         msg.pose.orientation.z = qz
@@ -224,13 +308,18 @@ class FlightTaskNode(Node):
     def _publish_status(self) -> None:
         wp = self._active_setpoint()
         msg = String()
-        msg.data = f"phase={self.phase.name}, waypoint={wp.name}, index={self.active_wp_index}"
+        msg.data = (
+            f"phase={self.phase.name}, waypoint={wp.name}, index={self.active_wp_index}, "
+            f"position_source={self.position_source}, position_ready={self._position_ready()}, "
+            f"locked_yaw_deg="
+            f"{math.degrees(self.locked_yaw_rad) if self.locked_yaw_rad is not None else 'pending'}"
+        )
         self.status_pub.publish(msg)
 
     def _active_setpoint(self) -> Waypoint:
         if self.phase in (Phase.WAIT_FCU, Phase.WARMUP_SETPOINTS, Phase.SET_MODE, Phase.ARM, Phase.TAKEOFF):
             return self._takeoff_waypoint()
-        if self.phase == Phase.LAND and self.current_pose is not None:
+        if self.phase == Phase.LAND and self._selected_pose() is not None:
             xyz = self._current_xyz()
             return Waypoint("land_hold", xyz[0], xyz[1], max(0.1, xyz[2]), 0.0)
         if self.active_wp_index < len(self.config.waypoints):
@@ -243,11 +332,47 @@ class FlightTaskNode(Node):
             return Waypoint("takeoff", first.x, first.y, self.config.takeoff_altitude, first.yaw_deg)
         return Waypoint("takeoff", 0.0, 0.0, self.config.takeoff_altitude, 0.0)
 
-    def _current_xyz(self) -> Optional[tuple[float, float, float]]:
-        if self.current_pose is None:
+    def _current_xyz(self) -> Optional[Tuple[float, float, float]]:
+        pose = self._selected_pose()
+        if pose is None:
             return None
-        p = self.current_pose.pose.position
+        p = pose.pose.position
         return (p.x, p.y, p.z)
+
+    def _selected_pose(self) -> Optional[PoseStamped]:
+        if self.position_source == "fast_lio_odom":
+            return self.fast_lio_pose
+        if self.position_source == "mavros_local":
+            return self.current_pose
+        self.get_logger().error(
+            "Invalid position_source. Use 'fast_lio_odom' or 'mavros_local'."
+        )
+        return None
+
+    def _position_ready(self) -> bool:
+        if self.position_source == "fast_lio_odom":
+            return self.fast_lio_pose is not None and self._fresh(self.last_fast_lio_time)
+        if self.position_source == "mavros_local":
+            return self.current_pose is not None and self._fresh(self.last_mavros_pose_time)
+        return False
+
+    def _mavros_local_ready_if_required(self) -> bool:
+        if not self.wait_for_mavros_local_position:
+            return True
+        return self.current_pose is not None and self._fresh(self.last_mavros_pose_time)
+
+    def _fresh(self, stamp) -> bool:
+        if stamp is None:
+            return False
+        age = (self.get_clock().now() - stamp).nanoseconds / 1e9
+        return age <= self.max_position_age_sec
+
+    def _inside_no_fly_zone(self) -> bool:
+        xyz = self._current_xyz()
+        if xyz is None:
+            return False
+        x, y, _z = xyz
+        return any(point_in_no_fly_zone(x, y, zone) for zone in self.config.no_fly_zones)
 
     def _goto(self, phase: Phase) -> None:
         if phase != self.phase:
