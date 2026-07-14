@@ -1,0 +1,963 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="h_grid">
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu" />
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure" />
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer" />
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat" />
+    <plugin filename="gz-sim-air-speed-system" name="gz::sim::systems::AirSpeed" />
+    <magnetic_field>5.5645e-06 2.28758e-05 -4.23884e-05</magnetic_field>
+    <atmosphere type="adiabatic" />
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>39.9042</latitude_deg>
+      <longitude_deg>116.4074</longitude_deg>
+      <elevation>30</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <physics name="default" type="dart">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.80665</gravity>
+    <scene>
+      <ambient>0.75 0.75 0.75 1</ambient>
+      <background>0.92 0.95 0.98 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <gui fullscreen="false">
+      <camera name="grid_top_view">
+        <pose>1.5 2.0 7.5 0 1.5708 0</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.2 -0.9</direction>
+    </light>
+    <model name="h_competition_grid">
+      <static>true</static>
+      <link name="field">
+        <collision name="ground_collision">
+          <pose>1.500 2.000 -0.025 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>5.000 6.000 0.05</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="ground">
+          <pose>1.500000 2.000000 -0.025000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>5.000000 6.000000 0.050000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.82 0.85 0.86 1</ambient>
+            <diffuse>0.82 0.85 0.86 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_x_0">
+          <pose>0.000000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.012000 4.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_x_1">
+          <pose>0.500000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.012000 4.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_x_2">
+          <pose>1.000000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.012000 4.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_x_3">
+          <pose>1.500000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.012000 4.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_x_4">
+          <pose>2.000000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.012000 4.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_x_5">
+          <pose>2.500000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.012000 4.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_x_6">
+          <pose>3.000000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.012000 4.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_0">
+          <pose>1.500000 0.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_1">
+          <pose>1.500000 0.500000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_2">
+          <pose>1.500000 1.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_3">
+          <pose>1.500000 1.500000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_4">
+          <pose>1.500000 2.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_5">
+          <pose>1.500000 2.500000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_6">
+          <pose>1.500000 3.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_7">
+          <pose>1.500000 3.500000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="grid_y_8">
+          <pose>1.500000 4.000000 0.003000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>3.012000 0.012000 0.006000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.32 0.36 0.39 1</ambient>
+            <diffuse>0.32 0.36 0.39 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_01">
+          <pose>0.000000 2.000000 0.013000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>4.000000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_02">
+          <pose>0.250000 4.000000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_03">
+          <pose>0.500000 2.000000 0.013000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>4.000000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_04">
+          <pose>0.750000 0.000000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_05">
+          <pose>1.000000 2.000000 0.013000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>4.000000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_06">
+          <pose>1.250000 4.000000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_07">
+          <pose>1.500000 3.750000 0.013000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_08">
+          <pose>1.750000 3.500000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_09">
+          <pose>2.000000 3.750000 0.013000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_10">
+          <pose>2.250000 4.000000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_11">
+          <pose>2.500000 3.500000 0.013000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.000000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_12">
+          <pose>2.250000 3.000000 0.013000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_13">
+          <pose>2.000000 2.250000 0.013000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_14">
+          <pose>1.750000 1.500000 0.013000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_15">
+          <pose>1.500000 0.750000 0.013000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_16">
+          <pose>1.750000 0.000000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_17">
+          <pose>2.000000 0.500000 0.013000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.000000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_18">
+          <pose>2.250000 1.000000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_19">
+          <pose>2.500000 1.750000 0.013000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_20">
+          <pose>2.750000 2.500000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_21">
+          <pose>3.000000 3.250000 0.013000 0.000000 0.000000 1.570796</pose>
+          <geometry>
+            <box>
+              <size>1.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_22">
+          <pose>3.000000 2.250000 0.013000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>3.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_23">
+          <pose>2.750000 0.500000 0.013000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_24">
+          <pose>2.500000 0.250000 0.013000 0.000000 0.000000 -1.570796</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_25">
+          <pose>2.750000 0.000000 0.013000 0.000000 0.000000 0.000000</pose>
+          <geometry>
+            <box>
+              <size>0.500000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="route_26">
+          <pose>1.500000 0.000000 0.013000 0.000000 0.000000 3.141593</pose>
+          <geometry>
+            <box>
+              <size>3.000000 0.045000 0.014000</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.02 0.25 0.95 1</ambient>
+            <diffuse>0.02 0.25 0.95 1</diffuse>
+          </material>
+        </visual>
+        <visual name="waypoint_00">
+          <pose>0.000000 0.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_01">
+          <pose>0.000000 4.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_02">
+          <pose>0.500000 4.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_03">
+          <pose>0.500000 0.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_04">
+          <pose>1.000000 0.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_05">
+          <pose>1.000000 4.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_06">
+          <pose>1.500000 4.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_07">
+          <pose>1.500000 3.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_08">
+          <pose>2.000000 3.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_09">
+          <pose>2.000000 4.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_10">
+          <pose>2.500000 4.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_11">
+          <pose>2.500000 3.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_12">
+          <pose>2.000000 3.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_13">
+          <pose>2.000000 1.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_14">
+          <pose>1.500000 1.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_15">
+          <pose>1.500000 0.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_16">
+          <pose>2.000000 0.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_17">
+          <pose>2.000000 1.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_18">
+          <pose>2.500000 1.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_19">
+          <pose>2.500000 2.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_20">
+          <pose>3.000000 2.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_21">
+          <pose>3.000000 4.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_22">
+          <pose>3.000000 0.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_23">
+          <pose>2.500000 0.500000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_24">
+          <pose>2.500000 0.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="waypoint_25">
+          <pose>3.000000 0.000000 0.012500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.035000</radius>
+              <length>0.025000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.90 0.95 1.00 1</ambient>
+            <diffuse>0.90 0.95 1.00 1</diffuse>
+            <emissive>0.90 0.95 1.00 1</emissive>
+          </material>
+        </visual>
+        <visual name="start_finish_A9_B1">
+          <pose>0.000000 0.000000 0.017500 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.075000</radius>
+              <length>0.035000</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.95 0.03 0.02 1</ambient>
+            <diffuse>0.95 0.03 0.02 1</diffuse>
+            <emissive>0.95 0.03 0.02 1</emissive>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
