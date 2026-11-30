@@ -1,162 +1,98 @@
-# H 题飞行任务节点
+# 2025 NUEDC UAV H
 
-这个包只复现飞行任务本身：起飞、进入 MAVROS 外部控制、按比赛地图航点遍历、返航降落。视觉识别、动物计数和地面站显示接口先不放进闭环，后续可以在到点 `hold_sec` 阶段挂接识别节点。
+2025 年全国大学生电子设计竞赛 H 题无人机飞行任务复现，包含 ROS 2 + MAVROS 的位置控制版和速度控制版。
 
-## 工程结构
+## 代码结构
 
-- `h_flight_task/flight_task_node.py`: ROS2 节点，负责 FCU 连接等待、setpoint 预热、模式切换、解锁、起飞、航点遍历、降落。
-- `h_flight_task/mission.py`: 航点配置解析、距离判定、yaw 四元数工具。
-- `config/h_map_mission.yaml`: 按官方图 A1-A9、B1-B7 编写的示例地图航点。
-- `launch/h_flight_task.launch.py`: 任务节点启动文件。
-- `test/test_mission.py`: 不依赖 ROS 的配置和数学逻辑测试。
-- `/h_flight_task/status`: 当前阶段和航点名，后续视觉节点可以用它判断正在检查哪个格子。
-
-## MID360 / FAST-LIO 定位链路
-
-任务节点默认按 MID360 + FAST-LIO 使用：
+本仓库本身是一个 ROS 2 工作区，两个功能包放在 `src/` 下：
 
 ```text
-MID360 -> FAST-LIO /Odometry -> h_flight_task -> /mavros/vision_pose/pose -> PX4 EKF -> /mavros/local_position/pose
+2025-nuedc-uav-h/
+├── README.md
+└── src/
+    ├── h_flight_task/           # 位置控制版
+    └── h_flight_task_velocity/  # 速度控制版，含 Gazebo 仿真脚本和场景
 ```
 
-节点会订阅 `fast_lio_odom_topic`，默认是 `/Odometry`。收到 FAST-LIO 里程计后，节点会：
+| 功能包 | 控制输出 | 说明 |
+| --- | --- | --- |
+| [`h_flight_task`](src/h_flight_task/README.md) | `/mavros/setpoint_position/local` | 位置设定、航点任务、MID360 / FAST-LIO 定位接入 |
+| [`h_flight_task_velocity`](src/h_flight_task_velocity/README.md) | `/mavros/setpoint_velocity/cmd_vel` | PX4 速度设定、速度与加速度限幅、Gazebo 场景工具 |
 
-- 使用该位置做航点到达判断和禁飞区判断。
-- 可选把它转换成 `PoseStamped` 发布到 `/mavros/vision_pose/pose`，供 PX4 融合外部视觉定位。
-- 默认仍等待 `/mavros/local_position/pose` 有稳定输出后才进入 OFFBOARD 流程，避免 PX4 还没融合定位就起飞。
+两个包的 ROS 名称、配置文件、launch 文件和控制算法均沿用各自原仓库。一次飞行只启动其中一个任务节点，避免同时向同一飞控发送两套控制指令。
 
-常用 launch 参数：
+## 编译工作区
+
+在已配置 ROS 2 Humble、colcon、MAVROS 及包依赖的 Ubuntu 环境中执行：
+
+```bash
+source /opt/ros/humble/setup.bash
+git clone https://github.com/fankkkk1/2025-nuedc-uav-h.git
+cd 2025-nuedc-uav-h
+colcon build --symlink-install --packages-select h_flight_task h_flight_task_velocity
+source install/setup.bash
+```
+
+下面的操作都从仓库根目录执行。两个包各自 README 中的文件路径相对于对应的包目录；合并后的工作区编译步骤以本页为准。
+
+## 启动任务
+
+先启动飞控、MAVROS 和对应的定位链路，再选择一种控制方式。两种方式都以暂停状态启动。
+
+位置控制版：
 
 ```bash
 ros2 launch h_flight_task h_flight_task.launch.py \
   start_paused:=true \
   position_source:=fast_lio_odom \
-  fast_lio_odom_topic:=/Odometry \
-  publish_vision_pose_from_odom:=true \
-  wait_for_mavros_local_position:=true
+  fast_lio_odom_topic:=/Odometry
 ```
 
-如果你已经有单独的桥节点把 `/Odometry` 转到 `/mavros/vision_pose/pose`，可以关闭本节点的桥接发布：
+速度控制版：
 
 ```bash
-ros2 launch h_flight_task h_flight_task.launch.py \
+ros2 launch h_flight_task_velocity h_flight_task_velocity.launch.py \
   start_paused:=true \
-  publish_vision_pose_from_odom:=false
+  position_source:=fast_lio_odom \
+  fast_lio_odom_topic:=/Odometry
 ```
 
-如果想让任务节点完全按 MAVROS 融合后的本地位置判断到点，可以改成：
+检查定位、坐标方向及任务状态后，使用所选包的恢复服务开始任务：
 
 ```bash
-ros2 launch h_flight_task h_flight_task.launch.py \
-  start_paused:=true \
-  position_source:=mavros_local
+# 位置控制版
+ros2 service call /h_flight_task/resume std_srvs/srv/Trigger {}
+
+# 速度控制版
+ros2 service call /h_flight_task_velocity/resume std_srvs/srv/Trigger {}
 ```
 
-如果 FAST-LIO 的原点和比赛地图 A9/B1 起点不重合，可以用偏移量把 `/Odometry` 平移到任务坐标系：
+配置文件分别为：
+
+- 位置控制：[`src/h_flight_task/config/h_map_mission.yaml`](src/h_flight_task/config/h_map_mission.yaml)
+- 速度控制：[`src/h_flight_task_velocity/config/h_map_mission_velocity.yaml`](src/h_flight_task_velocity/config/h_map_mission_velocity.yaml)
+
+速度版的 Gazebo 场景和辅助脚本位于 [`src/h_flight_task_velocity/worlds/`](src/h_flight_task_velocity/worlds/) 和 [`src/h_flight_task_velocity/sim/`](src/h_flight_task_velocity/sim/)。
+
+## 算法测试
+
+已具备 Python 和 pytest 的环境可从仓库根目录运行两组不依赖 ROS 的现有测试：
 
 ```bash
-ros2 launch h_flight_task h_flight_task.launch.py \
-  start_paused:=true \
-  odom_offset_x:=0.0 \
-  odom_offset_y:=0.0 \
-  odom_offset_z:=0.0
+PYTHONPATH=src/h_flight_task:src/h_flight_task_velocity \
+  python3 -m pytest --import-mode=importlib -q \
+  src/h_flight_task/test src/h_flight_task_velocity/test
 ```
 
-建议实操时让无人机放在 A9/B1 起点，查看 `/Odometry` 当前 xyz。如果此时 `/Odometry` 是 `(ox, oy, oz)`，而任务起点希望是 `(0, 0, 0)`，则设置：
+`--import-mode=importlib` 用于同时收集两个包中同名的 `test_mission.py`。
 
-```text
-odom_offset_x = -ox
-odom_offset_y = -oy
-odom_offset_z = -oz
-```
+## 仓库合并记录
 
-## 坐标约定
+2026-11-30 将以下两个仓库整合为本工作区，并将主仓库重命名为 `2025-nuedc-uav-h`：
 
-官方图中起点在右下角 A9/B1。建议复现场地时把无人机起飞点设置成本地坐标原点：
+| 原仓库 | 合并前 main 提交 | 合并后目录 |
+| --- | --- | --- |
+| `fankkkk1/2025-nuedc-uav-problem-h` | `c70092b72b73ba0547b0eaa8f95c7e3e355e74f6` | `src/h_flight_task/` |
+| [`fankkkk1/h_flight_task_velocity`](https://github.com/fankkkk1/h_flight_task_velocity) | `1ed179313565e6962a6364afb1dd405c13b874c0` | `src/h_flight_task_velocity/` |
 
-- `x` 轴：地图向上，B1 到 B7。
-- `y` 轴：地图向左，A9 到 A1。
-- `z` 轴：高度，单位米。
-
-`config/h_map_mission.yaml` 里默认 `cell_size_m: 1.0`，即一个格子按 1 m 估计。实际复现时只需要量出格距，把 YAML 中航点乘以真实格距，或者保持坐标不变并在定位系统中做比例映射。
-
-## 禁飞区保护
-
-中央灰色区域已经写入 `map.no_fly_zones`，不是普通注释。节点启动读取 YAML 时会检查两件事：
-
-- 任一航点不能落在禁飞区或安全外扩边界内。
-- 任意两个相邻航点之间的直线路径不能穿过禁飞区或安全外扩边界。
-
-如果检查失败，节点会直接报错退出，不会开始任务。飞行过程中节点也会用 `/mavros/local_position/pose` 检查当前位置；如果定位显示飞机进入禁飞区，会立刻切入 `LAND` 阶段请求降落。
-
-默认中央禁飞区配置如下：
-
-```yaml
-no_fly_zones:
-  - {name: central_gray_block, min_x: 2.0, max_x: 3.0, min_y: 3.0, max_y: 6.0, margin_m: 0.20}
-```
-
-其中 `margin_m` 是安全外扩距离。实际场地复现时建议按灰色区域实测边界和定位误差重新设置它。
-
-## 推荐流程
-
-1. 准备飞控和 ROS2：
-   - PX4 推荐 `OFFBOARD`，ArduPilot 推荐 launch 参数 `use_guided_mode:=true`。
-   - 确认 MAVROS2 已启动，至少能看到 `/mavros/state` 和 `/mavros/local_position/pose`。
-   - 室内复现需要稳定本地定位来源，比如 motion capture、VIO、光流或仿真定位。
-
-2. 建工作区并编译：
-
-   ```bash
-   mkdir -p ~/h_ws/src
-   cp -r h_flight_task ~/h_ws/src/
-   cd ~/h_ws
-   rosdep install --from-paths src -i -y
-   colcon build --symlink-install
-   source install/setup.bash
-   ```
-
-3. 启动 MAVROS：
-
-   ```bash
-   ros2 launch mavros px4.launch fcu_url:=udp://:14540@127.0.0.1:14557
-   ```
-
-   串口真机示例：
-
-   ```bash
-   ros2 launch mavros px4.launch fcu_url:=serial:///dev/ttyUSB0:921600
-   ```
-
-4. 启动任务节点：
-
-   ```bash
-   ros2 launch h_flight_task h_flight_task.launch.py
-   ```
-
-   ArduPilot 使用：
-
-   ```bash
-   ros2 launch h_flight_task h_flight_task.launch.py use_guided_mode:=true
-   ```
-
-5. 任务控制服务：
-
-   ```bash
-   ros2 service call /h_flight_task/pause std_srvs/srv/Trigger {}
-   ros2 service call /h_flight_task/resume std_srvs/srv/Trigger {}
-   ros2 service call /h_flight_task/land_now std_srvs/srv/Trigger {}
-   ros2 service call /h_flight_task/abort std_srvs/srv/Trigger {}
-   ```
-
-## 和比赛地图对齐
-
-1. 在地面铺设或 Gazebo/RViz 中复现 A1-A9、B1-B7 网格。
-2. 把 A9/B1 附近红色起点作为本地定位原点。
-3. 先用 `start_paused:=true` 启动，观察 setpoint 是否发布在预期方向。
-4. 低高度、低速度验证 `takeoff_hold_A9_B1 -> A8_B1 -> A7_B1` 前几个点。
-5. 确认方向无误后，再放完整路径。
-
-## 后续接视觉的位置
-
-每个航点有 `hold_sec`，视觉节点可以订阅相机话题，在无人机到点悬停时识别当前格子的目标。建议后续新增一个 `grid_inspection_node`，由飞行节点发布当前 `waypoint.name`，视觉节点输出 `{cell, animal, count}` 给地面站。
+本次合并保留两个仓库的完整提交历史。两个包的文件内容与上述提交一致，仅调整所在目录；统一使用说明和忽略规则添加在仓库根目录。
